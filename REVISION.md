@@ -1,0 +1,10 @@
+# Revision queue
+
+_Generated from problem.json. Run `python3 scripts/playbook.py due` for today's due items._
+
+After initial solve: review after 1 day. Successful reviews advance by 2, 4, 8, then 15 days; a failed review resets to 1 day. Intervals run from the actual review date.
+
+| Next review | Problem | Stage | Confidence |
+|---|---|---:|---|
+| 2026-12-29 | [Coin Change](10-Dynamic-Programming/problems/0322-Coin-Change/solution.md) | 0 | medium |
+| 2026-12-29 | [Rotting Oranges](09-Graphs/problems/0994-Rotting-Oranges/solution.md) | 0 | medium |

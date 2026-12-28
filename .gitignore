@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.o
+*.out
+*.exe
+/build/
+*.dSYM/
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,20 @@
+{
+  "key": "lc-322",
+  "platform": "lc",
+  "id": "322",
+  "name": "Coin Change",
+  "topic": "dp",
+  "difficulty": "medium",
+  "url": "https://leetcode.com/problems/coin-change/",
+  "patterns": [
+    "Unbounded Knapsack",
+    "1D DP"
+  ],
+  "status": "solved",
+  "method": "editorial",
+  "confidence": "medium",
+  "solved_on": "2026-12-28",
+  "review_stage": 0,
+  "next_review": "2026-12-29",
+  "demo": true
+}

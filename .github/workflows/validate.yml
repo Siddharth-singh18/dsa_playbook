@@ -1,0 +1,22 @@
+name: DSA Playbook
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate metadata and generated stats
+        run: python3 scripts/playbook.py check
+      - name: Run CLI and C++ smoke tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Report stats
+        if: always()
+        run: python3 scripts/playbook.py stats >> "$GITHUB_STEP_SUMMARY"

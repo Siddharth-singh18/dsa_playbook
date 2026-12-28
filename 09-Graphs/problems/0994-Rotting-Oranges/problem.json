@@ -1,0 +1,19 @@
+{
+  "key": "lc-994",
+  "platform": "lc",
+  "id": "994",
+  "name": "Rotting Oranges",
+  "topic": "graphs",
+  "difficulty": "medium",
+  "url": "",
+  "patterns": [
+    "Multi-Source BFS",
+    "Grid Traversal"
+  ],
+  "status": "solved",
+  "method": "hint",
+  "confidence": "medium",
+  "solved_on": "2026-12-28",
+  "review_stage": 0,
+  "next_review": "2026-12-29"
+}

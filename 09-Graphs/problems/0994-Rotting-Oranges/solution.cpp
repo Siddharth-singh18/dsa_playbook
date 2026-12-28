@@ -1,17 +1,67 @@
-// lc-994 - Rotting Oranges | Medium
-// Replace solve() with your actual logic. Adapt signature for online judge.
-#include <bits/stdc++.h>
-using namespace std;
+// multi source bfs lagega
 
-using ll = long long;
+class Solution {
+public:
+    int orangesRotting(vector<vector<int>>& grid) {
+        int n=grid.size();
+        int m=grid[0].size();
+        int ans=0;
 
-void solve() {
-    // TODO: Read input, implement approach, print output.
-}
+        vector<vector<bool>> vis(n,vector<bool>(m,false));
+        queue<pair<pair<int,int>,int>> q;  // yaha pe (i,j),time ka pair bana rahe hai
 
-int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
-    solve(); // For multiple test cases, read t and call solve() t times.
-    return 0;
-}
+        // inserting all rotten oranges (jaha pe bhi 2 value hai time 0 ke saath)
+        for(int i=0;i<n;i++){
+            for(int j=0;j<m;j++){
+                if(grid[i][j]==2){
+                    q.push({{i,j},0});
+                }
+            }
+        }
+
+
+        // bfs
+        while(q.size()>0){
+            int i=q.front().first.first;
+            int j=q.front().first.second;
+            int time =q.front().second;
+
+            q.pop();
+
+            ans = max(ans,time);
+
+            if(i-1>=0 && !vis[i-1][j] && grid[i-1][j]==1){
+                q.push({{i-1,j},time+1});
+                vis[i-1][j]=true;
+            }
+
+            if(i+1<n && !vis[i+1][j] && grid[i+1][j]==1){
+                q.push({{i+1,j},time+1});
+                vis[i+1][j]=true;
+            }
+
+            if(j-1>=0 && !vis[i][j-1] && grid[i][j-1]==1){
+                q.push({{i,j-1},time+1});
+                vis[i][j-1]=true;
+            }
+
+            if(j+1<m && !vis[i][j+1] && grid[i][j+1]==1){
+                q.push({{i,j+1},time+1});
+                vis[i][j+1]=true;
+            }
+
+
+        }
+
+        for(int i=0;i<n;i++){
+            for(int j=0;j<m;j++){
+                if(grid[i][j]==1 && !vis[i][j]){
+                    return -1;
+                }
+            }
+        }
+
+        return ans;
+
+    }
+};

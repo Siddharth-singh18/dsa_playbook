@@ -6,7 +6,7 @@ A local-first, C++17 problem-solving knowledge base. Code + intuition + patterns
 
 <!-- STATS:START -->
 
-**Solved:** 4 · **Independent:** 2 · **Drafts:** 0
+**Solved:** 5 · **Independent:** 3 · **Drafts:** 0
 
 | Topic | Solved | Drafts |
 |---|---:|---:|
@@ -18,7 +18,7 @@ A local-first, C++17 problem-solving knowledge base. Code + intuition + patterns
 | [Recursion-and-Backtracking](06-Recursion-and-Backtracking/notes.md) | 0 | 0 |
 | [Trees](07-Trees/notes.md) | 0 | 0 |
 | [Heaps](08-Heaps/notes.md) | 0 | 0 |
-| [Graphs](09-Graphs/notes.md) | 3 | 0 |
+| [Graphs](09-Graphs/notes.md) | 4 | 0 |
 | [Dynamic-Programming](10-Dynamic-Programming/notes.md) | 1 | 0 |
 | [Greedy](11-Greedy/notes.md) | 0 | 0 |
 | [Tries](12-Tries/notes.md) | 0 | 0 |

@@ -1,0 +1,20 @@
+{
+  "key": "lc-207",
+  "platform": "lc",
+  "id": "207",
+  "name": "Course Schedule",
+  "topic": "graphs",
+  "difficulty": "medium",
+  "url": "https://leetcode.com/problems/course-schedule/",
+  "patterns": [
+    "Kahn's Algorithm",
+    "Directed Cycle Detection",
+    "Topological Sort"
+  ],
+  "status": "solved",
+  "method": "independent",
+  "confidence": "high",
+  "solved_on": "2026-12-29",
+  "review_stage": 0,
+  "next_review": "2026-12-30"
+}

@@ -8,3 +8,4 @@ After initial solve: review after 1 day. Successful reviews advance by 2, 4, 8, 
 |---|---|---:|---|
 | 2026-12-29 | [Coin Change](10-Dynamic-Programming/problems/0322-Coin-Change/solution.md) | 0 | medium |
 | 2026-12-29 | [Rotting Oranges](09-Graphs/problems/0994-Rotting-Oranges/solution.md) | 0 | medium |
+| 2026-12-30 | [Topological Sort](09-Graphs/problems/GFG-topological-sort-Topological-Sort/solution.md) | 0 | medium |

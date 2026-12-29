@@ -1,0 +1,19 @@
+{
+  "key": "gfg-topological-sort",
+  "platform": "gfg",
+  "id": "topological-sort",
+  "name": "Topological Sort",
+  "topic": "graphs",
+  "difficulty": "medium",
+  "url": "https://www.geeksforgeeks.org/problems/topological-sort/",
+  "patterns": [
+    "Topological Sort",
+    "DAG"
+  ],
+  "status": "solved",
+  "method": "independent",
+  "confidence": "medium",
+  "solved_on": "2026-12-29",
+  "review_stage": 0,
+  "next_review": "2026-12-30"
+}

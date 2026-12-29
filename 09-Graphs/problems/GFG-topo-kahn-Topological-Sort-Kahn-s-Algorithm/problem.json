@@ -1,0 +1,20 @@
+{
+  "key": "gfg-topo-kahn",
+  "platform": "gfg",
+  "id": "topo-kahn",
+  "name": "Topological Sort - Kahn's Algorithm",
+  "topic": "graphs",
+  "difficulty": "medium",
+  "url": "https://www.geeksforgeeks.org/problems/topological-sort/1",
+  "patterns": [
+    "Kahn's Algorithm",
+    "Topological Sort",
+    "BFS"
+  ],
+  "status": "solved",
+  "method": "independent",
+  "confidence": "high",
+  "solved_on": "2026-12-29",
+  "review_stage": 0,
+  "next_review": "2026-12-30"
+}

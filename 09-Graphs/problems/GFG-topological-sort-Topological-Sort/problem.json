@@ -5,7 +5,7 @@
   "name": "Topological Sort",
   "topic": "graphs",
   "difficulty": "medium",
-  "url": "https://www.geeksforgeeks.org/problems/topological-sort/",
+  "url": "https://www.geeksforgeeks.org/problems/topological-sort/1",
   "patterns": [
     "Topological Sort",
     "DAG"

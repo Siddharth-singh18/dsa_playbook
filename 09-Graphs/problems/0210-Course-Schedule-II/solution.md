@@ -1540,3 +1540,675 @@ Return Ordering or Empty Vector
 ```
 
 **Main Takeaway:** A correct algorithm must satisfy both the computational requirements and the problem-specific output conditions.
+
+
+
+# Approach 2 — DFS + Stack + Three-Color Method
+
+## 1. Approach Overview
+
+- **Problem:** LC 210 — Course Schedule II
+- **Algorithm:** DFS-based Topological Sort
+- **Cycle Detection:** Three-Color Method
+- **Data Structures:** Adjacency List, State Array, Recursion Stack, Explicit Stack
+- **Time Complexity:** O(V + E)
+- **Auxiliary Space Complexity:** O(V + E)
+
+## 2. Core Intuition
+
+A valid course ordering can be generated using the reverse finishing order of Depth First Search.
+
+For every directed edge `u → v`, vertex `u` must appear before vertex `v` in the final topological ordering.
+
+DFS first explores the outgoing neighbours of a vertex and pushes the vertex into a stack only after completing its exploration.
+
+Popping elements from this stack produces the reverse finishing order.
+
+However, Course Schedule II does not guarantee that the graph is acyclic. Therefore, directed cycle detection must be integrated into DFS.
+
+## 3. Why Ordinary Visited Array Is Insufficient
+
+A boolean visited array only tells whether a vertex has been visited.
+
+It cannot distinguish between:
+
+- A vertex currently present in the DFS recursion path.
+- A vertex whose DFS exploration has already finished.
+
+Encountering a previously visited vertex does not necessarily indicate a directed cycle.
+
+A cycle exists when DFS encounters a vertex that is still active in the current recursion path.
+
+## 4. Three-Color Method
+
+Maintain an integer state array instead of a boolean visited array.
+
+| State | Color | Meaning |
+|---|---|---|
+| 0 | White | Unvisited |
+| 1 | Gray | Currently active in DFS recursion |
+| 2 | Black | Completely processed |
+
+The state transition is:
+
+```text
+0 → 1 → 2
+```
+
+When entering a vertex:
+
+```cpp
+vis[u] = 1;
+```
+
+While exploring its neighbours:
+
+```cpp
+if(vis[v] == 1){
+    return true;
+}
+```
+
+This indicates a back edge and therefore a directed cycle.
+
+If a neighbour is unvisited, recursively explore it.
+
+```cpp
+if(vis[v] == 0){
+    if(dfs(v, vis, s, adj)){
+        return true;
+    }
+}
+```
+
+After processing every outgoing neighbour:
+
+```cpp
+vis[u] = 2;
+s.push(u);
+```
+
+The vertex is now completely processed.
+
+## 5. Understanding the DFS Return Value
+
+In this implementation:
+
+```text
+true  → A directed cycle was detected.
+false → No directed cycle was detected.
+```
+
+The recursive return value must be propagated to every parent call.
+
+```cpp
+if(dfs(v, vis, s, adj)){
+    return true;
+}
+```
+
+Ignoring the recursive return value could cause a cycle detected deeper in the recursion to be missed.
+
+## 6. Algorithm
+
+1. Construct the directed adjacency list.
+2. Convert every prerequisite `[a,b]` into edge `b → a`.
+3. Initialize every vertex state to zero.
+4. Create an empty stack.
+5. Start DFS from every unvisited vertex.
+6. Mark the current vertex as active.
+7. Explore every outgoing neighbour:
+   - If its state is 1, report a cycle.
+   - If its state is 0, recursively explore it.
+   - If its state is 2, skip it.
+8. Mark the current vertex as completely processed.
+9. Push it into the stack.
+10. If any DFS call detects a cycle, return an empty vector.
+11. Otherwise, pop all stack elements into the answer vector.
+12. Return the topological ordering.
+
+## 7. Pseudocode
+
+```text
+function dfs(u):
+
+    state[u] = 1
+
+    for each neighbour v of u:
+
+        if state[v] == 1:
+            return true
+
+        if state[v] == 0:
+
+            if dfs(v) == true:
+                return true
+
+    state[u] = 2
+
+    stack.push(u)
+
+    return false
+
+
+function findOrder(n, prerequisites):
+
+    construct adjacency list
+
+    initialize state[n] = 0
+
+    create empty stack
+
+    for each vertex u:
+
+        if state[u] == 0:
+
+            if dfs(u) == true:
+                return empty vector
+
+    create empty answer
+
+    while stack is not empty:
+
+        answer.push_back(stack.top())
+
+        stack.pop()
+
+    return answer
+```
+
+## 8. C++ Implementation
+
+```cpp
+class Solution {
+public:
+    bool dfs(
+        int u,
+        vector<int>& vis,
+        stack<int>& s,
+        vector<vector<int>>& adj
+    ){
+
+        vis[u] = 1;
+
+        for(auto it : adj[u]){
+
+            // Back edge: directed cycle detected.
+            if(vis[it] == 1){
+                return true;
+            }
+
+            // Explore an unvisited neighbour.
+            if(vis[it] == 0){
+
+                if(dfs(it, vis, s, adj)){
+                    return true;
+                }
+            }
+        }
+
+        // Mark the vertex as completely processed.
+        vis[u] = 2;
+
+        // Store vertices in finishing order.
+        s.push(u);
+
+        return false;
+    }
+
+    vector<int> findOrder(
+        int numCourses,
+        vector<vector<int>>& prerequisites
+    ){
+
+        int n = numCourses;
+
+        vector<vector<int>> adj(n);
+
+        for(auto it : prerequisites){
+
+            int a = it[0];
+            int b = it[1];
+
+            adj[b].push_back(a);
+        }
+
+        vector<int> vis(n, 0);
+        stack<int> s;
+
+        // Explore every connected component.
+        for(int i = 0; i < n; i++){
+
+            if(vis[i] == 0){
+
+                if(dfs(i, vis, s, adj)){
+                    return {};
+                }
+            }
+        }
+
+        vector<int> ans;
+
+        // Reverse the DFS finishing order.
+        while(!s.empty()){
+
+            ans.push_back(s.top());
+
+            s.pop();
+        }
+
+        return ans;
+    }
+};
+```
+
+## 9. Dry Run — Valid DAG
+
+Input:
+
+```text
+numCourses = 4
+
+prerequisites = [[1,0],[2,0],[3,1],[3,2]]
+```
+
+Graph:
+
+```text
+       0
+      / \
+     ↓   ↓
+     1   2
+      \ /
+       ↓
+       3
+```
+
+Adjacency list:
+
+```text
+0 : [1,2]
+1 : [3]
+2 : [3]
+3 : []
+```
+
+Initial state:
+
+```text
+vis = [0,0,0,0]
+stack = []
+```
+
+DFS starts from vertex 0.
+
+| Operation | State Array | Stack (Bottom to Top) |
+|---|---|---|
+| Enter 0 | [1,0,0,0] | [] |
+| Enter 1 | [1,1,0,0] | [] |
+| Enter 3 | [1,1,0,1] | [] |
+| Finish 3 | [1,1,0,2] | [3] |
+| Finish 1 | [1,2,0,2] | [3,1] |
+| Enter 2 | [1,2,1,2] | [3,1] |
+| Encounter 3 | [1,2,1,2] | [3,1] |
+| Finish 2 | [1,2,2,2] | [3,1,2] |
+| Finish 0 | [2,2,2,2] | [3,1,2,0] |
+
+When vertex 2 encounters vertex 3, its state is 2.
+
+This does not indicate a cycle because vertex 3 has already been completely processed.
+
+Pop the stack:
+
+```text
+0 → 2 → 1 → 3
+```
+
+Final answer:
+
+```text
+[0,2,1,3]
+```
+
+## 10. Dry Run — Directed Cycle
+
+Input:
+
+```text
+numCourses = 3
+
+prerequisites = [[1,0],[2,1],[0,2]]
+```
+
+Graph:
+
+```text
+0 → 1 → 2 → 0
+```
+
+| Operation | State Array |
+|---|---|
+| Initial | [0,0,0] |
+| Enter 0 | [1,0,0] |
+| Enter 1 | [1,1,0] |
+| Enter 2 | [1,1,1] |
+| Encounter 0 | Cycle detected |
+
+While processing vertex 2:
+
+```cpp
+if(vis[0] == 1){
+    return true;
+}
+```
+
+The result propagates through the recursive calls:
+
+```text
+dfs(2) returns true
+dfs(1) returns true
+dfs(0) returns true
+```
+
+The main function returns:
+
+```cpp
+return {};
+```
+
+No valid course ordering exists.
+
+## 11. Why Push into the Stack After DFS?
+
+Consider:
+
+```text
+0 → 1 → 2
+```
+
+DFS explores:
+
+```text
+0 → 1 → 2
+```
+
+Finishing order:
+
+```text
+2 → 1 → 0
+```
+
+Stack from bottom to top:
+
+```text
+[2,1,0]
+```
+
+Popping produces:
+
+```text
+[0,1,2]
+```
+
+This satisfies every dependency.
+
+Pushing a vertex before exploring its neighbours would not generally produce a correct topological ordering when the stack is popped.
+
+## 12. Correctness Explanation
+
+### Cycle Detection
+
+A vertex with state 1 belongs to the current DFS recursion path.
+
+If an outgoing edge leads to such a vertex, the current path together with that edge forms a directed cycle.
+
+Conversely, DFS of a directed graph containing a cycle will encounter a back edge to an active vertex.
+
+Therefore, the three-color method correctly detects directed cycles.
+
+### Topological Ordering
+
+For any edge `u → v` in a DAG:
+
+- If `v` is unvisited, DFS completely processes `v` before finishing `u`.
+- If `v` is already completely processed, it has already been pushed into the stack.
+- If `v` is active, a cycle exists and the algorithm terminates.
+
+In an acyclic graph, `v` is always pushed before `u`.
+
+Because the stack follows LIFO order, `u` appears before `v` in the final answer.
+
+Therefore, every directed dependency is satisfied.
+
+## 13. Complexity Analysis
+
+Let:
+
+- V = Number of courses.
+- E = Number of prerequisite edges.
+
+### Time Complexity: O(V + E)
+
+| Operation | Complexity |
+|---|---|
+| Construct adjacency list | O(V + E) |
+| Initialize state array | O(V) |
+| DFS traversal | O(V + E) |
+| Stack insertion and removal | O(V) |
+
+Each vertex is explored at most once, and every outgoing edge is examined at most once.
+
+### Auxiliary Space Complexity: O(V + E)
+
+| Data Structure | Space |
+|---|---|
+| Constructed adjacency list | O(V + E) |
+| State array | O(V) |
+| Recursive call stack | O(V) |
+| Explicit stack | O(V) |
+| Answer vector | O(V) |
+
+Excluding the constructed adjacency list, additional space is O(V).
+
+## 14. Edge Cases
+
+| Case | Expected Behaviour |
+|---|---|
+| Single course | Return the course |
+| No prerequisites | Return any ordering |
+| Linear dependency chain | Return dependency order |
+| Disconnected DAG | Explore every component |
+| Multiple valid orderings | Return any valid ordering |
+| Directed cycle | Return empty vector |
+| Cycle in a disconnected component | Return empty vector |
+| Self-loop, if permitted | Detect cycle immediately |
+| Edge to completely processed vertex | Skip without reporting a cycle |
+
+## 15. Personal Mistakes and Learnings
+
+### Previous Mistake: Using Only a Boolean Visited Array
+
+In an earlier DFS-based Course Schedule II attempt, I used a boolean visited array and attempted to detect cycles using:
+
+```cpp
+if(ans.size() != n){
+    return {};
+}
+```
+
+This works with Kahn's Algorithm but not with ordinary DFS-based Topological Sort.
+
+Ordinary DFS can visit and push every vertex even when the graph contains a directed cycle.
+
+For example:
+
+```text
+0 → 1 → 2 → 0
+```
+
+A boolean visited array causes DFS to skip vertex 0 when encountered again.
+
+All three vertices can still be pushed into the stack.
+
+Therefore:
+
+```text
+ans.size() == n
+```
+
+does not prove that a valid topological ordering exists in ordinary DFS.
+
+### Correction
+
+Use three states instead of two:
+
+```cpp
+vector<int> vis(n, 0);
+```
+
+Detect edges leading to currently active vertices:
+
+```cpp
+if(vis[it] == 1){
+    return true;
+}
+```
+
+Propagate the cycle detection result:
+
+```cpp
+if(dfs(it, vis, s, adj)){
+    return true;
+}
+```
+
+### Important Learning
+
+Cycle detection conditions depend on the algorithm being used.
+
+For Kahn's Algorithm:
+
+```cpp
+ans.size() != n
+```
+
+indicates a directed cycle.
+
+For DFS:
+
+```cpp
+vis[v] == 1
+```
+
+indicates a directed cycle when examining an outgoing edge to vertex v.
+
+These conditions must not be used interchangeably.
+
+### Current Attempt
+
+No additional implementation mistake was reported for the corrected three-color implementation.
+
+## 16. DFS vs Kahn's Algorithm
+
+| Feature | DFS Approach | Kahn's Algorithm |
+|---|---|---|
+| Traversal | DFS | BFS-style |
+| Main data structure | Stack | Queue |
+| State tracking | Three-color array | Indegree array |
+| Cycle detection | Back edge | Processed vertex count |
+| Ordering | Reverse finishing order | Direct dependency order |
+| Recursion | Required in this implementation | Not required |
+| Time | O(V + E) | O(V + E) |
+| Additional space excluding graph | O(V) | O(V) |
+| Recursion depth risk | Yes | No |
+
+Both approaches are optimal for this problem.
+
+## 17. Alternative Implementation — Vector Instead of Explicit Stack
+
+Instead of pushing completed vertices into a stack, append them to a vector:
+
+```cpp
+vis[u] = 2;
+ans.push_back(u);
+```
+
+After completing all DFS calls successfully:
+
+```cpp
+reverse(ans.begin(), ans.end());
+```
+
+This produces the same reverse finishing order and avoids maintaining a separate explicit stack.
+
+The recursive call stack is still required.
+
+## 18. Reusable Three-Color DFS Template
+
+```cpp
+bool hasCycle(
+    int u,
+    vector<int>& state,
+    const vector<vector<int>>& adj
+){
+
+    state[u] = 1;
+
+    for(int v : adj[u]){
+
+        if(state[v] == 1){
+            return true;
+        }
+
+        if(state[v] == 0){
+
+            if(hasCycle(v, state, adj)){
+                return true;
+            }
+        }
+    }
+
+    state[u] = 2;
+
+    return false;
+}
+```
+
+This template can be used for directed cycle detection.
+
+To generate a topological ordering, additionally store each vertex after its DFS exploration finishes and reverse the finishing order.
+
+## 19. Revision Checklist
+
+- [ ] Explain all three vertex states.
+- [ ] Distinguish active and completed vertices.
+- [ ] Explain why boolean visited is insufficient.
+- [ ] Detect a back edge.
+- [ ] Propagate recursive return values.
+- [ ] Push vertices after DFS completion.
+- [ ] Explore every disconnected component.
+- [ ] Return an empty vector when a cycle exists.
+- [ ] Explain why DFS answer size cannot detect cycles.
+- [ ] Implement DFS Topological Sort independently.
+- [ ] Implement Kahn's Algorithm independently.
+- [ ] Compare both approaches.
+
+## 20. Quick Revision Summary
+
+```text
+Enter vertex       → state = 1
+
+Neighbour state 0  → Recursively explore
+
+Neighbour state 1  → Directed cycle
+
+Neighbour state 2  → Skip
+
+Finish vertex      → state = 2
+
+Push into stack    → Store finishing order
+
+Pop stack          → Topological ordering
+```
+
+**Main Takeaway:** Three-color DFS combines directed cycle detection with reverse finishing order to generate a valid topological ordering only when the graph is acyclic.

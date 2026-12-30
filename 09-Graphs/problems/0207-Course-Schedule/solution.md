@@ -1211,3 +1211,900 @@ Compare Count with Total Vertices
 ```
 
 **Main Takeaway:** All courses can be completed if and only if the directed dependency graph is acyclic.
+
+---
+
+# Approach 2 — DFS with Three-Color Method
+
+## 1. Approach Overview
+
+| Property | Details |
+|---|---|
+| Algorithm | Depth First Search |
+| Pattern | Directed Cycle Detection |
+| Technique | Three-Color Method |
+| Data Structures | Adjacency List, State Array, Recursion Stack |
+| Time Complexity | O(V + E) |
+| Auxiliary Space Complexity | O(V + E) |
+
+## 2. Core Intuition
+
+The courses can be completed if and only if the directed dependency graph does not contain a cycle.
+
+Instead of using Kahn's Algorithm to check whether every vertex can be processed, we can directly detect directed cycles using DFS.
+
+During DFS, if we encounter a vertex that is already present in the current recursion path, a directed cycle exists.
+
+However, encountering a previously visited vertex does not always indicate a cycle.
+
+Therefore, we need to distinguish between vertices that are currently being explored and vertices whose exploration has already finished.
+
+## 3. Why Boolean Visited Array Is Insufficient
+
+Consider the following directed acyclic graph:
+
+```text
+       0
+      / \
+     ↓   ↓
+     1   2
+      \ /
+       ↓
+       3
+```
+
+Suppose DFS explores:
+
+```text
+0 → 1 → 3
+```
+
+After completing this branch, DFS explores:
+
+```text
+0 → 2 → 3
+```
+
+Vertex 3 has already been visited.
+
+However, this does not indicate a cycle because vertex 3 is no longer active in the current recursion path.
+
+A boolean visited array cannot distinguish between these two situations.
+
+Therefore, we use three different states.
+
+## 4. Three-Color Method
+
+| State | Color | Meaning |
+|---|---|---|
+| 0 | White | Unvisited |
+| 1 | Gray | Currently active in DFS recursion |
+| 2 | Black | Completely processed |
+
+The normal state transition is:
+
+```text
+0 → 1 → 2
+
+Unvisited → Active → Completed
+```
+
+### State 0 — Unvisited
+
+The vertex has not been explored yet.
+
+Start DFS from this vertex.
+
+### State 1 — Currently Active
+
+The vertex is present in the current recursion path.
+
+If an outgoing edge leads to a vertex with state 1, a directed cycle exists.
+
+```cpp
+if(vis[v] == 1){
+    return true;
+}
+```
+
+### State 2 — Completely Processed
+
+The vertex and all its outgoing neighbours have already been explored successfully.
+
+Encountering such a vertex does not indicate a cycle.
+
+No additional DFS call is required.
+
+## 5. Key Observations
+
+- A directed cycle creates circular course dependencies.
+- A back edge to an active vertex indicates a directed cycle.
+- An edge to a completely processed vertex does not indicate a cycle.
+- Every unvisited vertex must be explored because the graph may be disconnected.
+- The recursive cycle detection result must be propagated to parent calls.
+- An explicit stack is unnecessary because the problem does not require returning a topological ordering.
+- The internal recursion stack is still used by DFS.
+
+## 6. Pattern Recognition
+
+| Problem Clue | Interpretation |
+|---|---|
+| Can all courses be completed? | Check whether the graph is acyclic |
+| Prerequisite relationships | Directed edges |
+| Circular dependencies | Directed cycle |
+| Encountering an active vertex | Back edge |
+| Distinguishing active and completed vertices | Three-Color Method |
+| Boolean result required | No ordering vector or explicit stack needed |
+
+## 7. Understanding the DFS Return Value
+
+The DFS helper function answers the following question:
+
+**Does the current DFS exploration detect a directed cycle?**
+
+```text
+dfs() returns true  → Cycle detected.
+
+dfs() returns false → No cycle detected.
+```
+
+However, the main function answers a different question:
+
+**Can all courses be completed?**
+
+```text
+canFinish() returns true  → All courses can be completed.
+
+canFinish() returns false → A directed cycle exists.
+```
+
+Therefore, the return values have opposite meanings.
+
+```cpp
+if(dfs(i, vis, adj)){
+    return false;
+}
+```
+
+If DFS detects a cycle, completing all courses is impossible.
+
+## 8. Step-by-Step Algorithm
+
+1. Create an adjacency list containing `numCourses` vertices.
+2. Convert every prerequisite `[a,b]` into a directed edge `b → a`.
+3. Initialize the state array with zero.
+4. Iterate over every vertex.
+5. If the current vertex is unvisited, start DFS.
+6. Inside DFS, mark the current vertex as active using state 1.
+7. Traverse every outgoing neighbour:
+   - If its state is 1, return true because a cycle exists.
+   - If its state is 0, recursively explore it.
+   - If the recursive call detects a cycle, propagate true.
+   - If its state is 2, skip it.
+8. After exploring every neighbour successfully, mark the current vertex as completely processed using state 2.
+9. Return false from DFS if no cycle is detected.
+10. If any DFS call detects a cycle, return false from `canFinish()`.
+11. If every vertex is explored without detecting a cycle, return true.
+
+## 9. Pseudocode
+
+```text
+function dfs(u, state, adj):
+
+    state[u] = 1
+
+    for each neighbour v in adj[u]:
+
+        if state[v] == 1:
+
+            return true
+
+        if state[v] == 0:
+
+            if dfs(v, state, adj):
+
+                return true
+
+    state[u] = 2
+
+    return false
+
+
+function canFinish(numCourses, prerequisites):
+
+    n = numCourses
+
+    create adjacency list of size n
+
+    for each prerequisite [a,b]:
+
+        adj[b].push_back(a)
+
+    create state array of size n
+    initialize all states to 0
+
+    for i from 0 to n-1:
+
+        if state[i] == 0:
+
+            if dfs(i, state, adj):
+
+                return false
+
+    return true
+```
+
+## 10. C++ Implementation
+
+```cpp
+class Solution {
+public:
+
+    bool dfs(
+        int u,
+        vector<int>& vis,
+        vector<vector<int>>& adj
+    ){
+
+        // Mark the current vertex as active.
+        vis[u] = 1;
+
+        for(auto it : adj[u]){
+
+            // Back edge: directed cycle detected.
+            if(vis[it] == 1){
+                return true;
+            }
+
+            // Explore an unvisited neighbour.
+            if(vis[it] == 0){
+
+                if(dfs(it, vis, adj)){
+                    return true;
+                }
+            }
+        }
+
+        // Mark the vertex as completely processed.
+        vis[u] = 2;
+
+        return false;
+    }
+
+    bool canFinish(
+        int numCourses,
+        vector<vector<int>>& prerequisites
+    ){
+
+        int n = numCourses;
+
+        vector<vector<int>> adj(n);
+
+        // Construct the directed dependency graph.
+        for(auto it : prerequisites){
+
+            int a = it[0];
+            int b = it[1];
+
+            adj[b].push_back(a);
+        }
+
+        vector<int> vis(n, 0);
+
+        // Explore every unvisited vertex.
+        for(int i = 0; i < n; i++){
+
+            if(vis[i] == 0){
+
+                if(dfs(i, vis, adj)){
+                    return false;
+                }
+            }
+        }
+
+        // No directed cycle exists.
+        return true;
+    }
+};
+```
+
+## 11. Detailed Dry Run — Valid DAG
+
+### Input
+
+```text
+numCourses = 4
+
+prerequisites = [[1,0],[2,0],[3,1],[3,2]]
+```
+
+### Graph
+
+```text
+       0
+      / \
+     ↓   ↓
+     1   2
+      \ /
+       ↓
+       3
+```
+
+### Adjacency List
+
+```text
+0 : [1,2]
+1 : [3]
+2 : [3]
+3 : []
+```
+
+### Initial State
+
+```text
+vis = [0,0,0,0]
+```
+
+Start DFS from vertex 0.
+
+| Operation | State Array | Observation |
+|---|---|---|
+| Enter 0 | [1,0,0,0] | Vertex 0 becomes active |
+| Enter 1 | [1,1,0,0] | Vertex 1 becomes active |
+| Enter 3 | [1,1,0,1] | Vertex 3 becomes active |
+| Finish 3 | [1,1,0,2] | Vertex 3 has no outgoing edges |
+| Finish 1 | [1,2,0,2] | Vertex 1 is completed |
+| Enter 2 | [1,2,1,2] | Explore second branch |
+| Encounter 3 | [1,2,1,2] | State 2, no cycle |
+| Finish 2 | [1,2,2,2] | Vertex 2 is completed |
+| Finish 0 | [2,2,2,2] | Vertex 0 is completed |
+
+### Important Observation
+
+When vertex 2 encounters vertex 3:
+
+```cpp
+vis[3] == 2
+```
+
+Vertex 3 is already completely processed.
+
+Therefore, this edge does not indicate a directed cycle.
+
+Every DFS call finishes successfully.
+
+Final answer:
+
+```cpp
+true
+```
+
+## 12. Detailed Dry Run — Directed Cycle
+
+### Input
+
+```text
+numCourses = 3
+
+prerequisites = [[1,0],[2,1],[0,2]]
+```
+
+### Graph
+
+```text
+0 → 1 → 2
+↑       |
+└───────┘
+```
+
+### Adjacency List
+
+```text
+0 : [1]
+1 : [2]
+2 : [0]
+```
+
+### DFS Execution
+
+| Operation | State Array |
+|---|---|
+| Initial | [0,0,0] |
+| Enter 0 | [1,0,0] |
+| Enter 1 | [1,1,0] |
+| Enter 2 | [1,1,1] |
+| Encounter 0 | Cycle detected |
+
+While processing vertex 2, DFS encounters vertex 0.
+
+```cpp
+vis[0] == 1
+```
+
+Vertex 0 is still active in the current recursion path.
+
+Therefore, a directed cycle exists.
+
+### Recursive Return Propagation
+
+```text
+dfs(2) returns true
+        ↓
+dfs(1) returns true
+        ↓
+dfs(0) returns true
+        ↓
+canFinish() returns false
+```
+
+Final answer:
+
+```cpp
+false
+```
+
+## 13. Why Recursive Return Propagation Is Important
+
+Consider the following incorrect implementation:
+
+```cpp
+if(vis[it] == 0){
+    dfs(it, vis, adj);
+}
+```
+
+The recursive call may detect a cycle and return true.
+
+However, the parent function ignores that result.
+
+Consequently, a cycle detected deeper in the recursion may not reach the main function.
+
+Correct implementation:
+
+```cpp
+if(vis[it] == 0){
+
+    if(dfs(it, vis, adj)){
+        return true;
+    }
+}
+```
+
+Whenever a recursive call detects a cycle, every parent call must propagate the result.
+
+This is a reusable concept in recursive search and graph algorithms.
+
+## 14. Why Mark State 2 After the Loop?
+
+```cpp
+vis[u] = 2;
+```
+
+This statement must execute only after all outgoing neighbours have been explored successfully.
+
+While exploring neighbours, the current vertex must remain in state 1.
+
+Marking the vertex as completed before exploring its neighbours could prevent the algorithm from detecting a back edge.
+
+Correct sequence:
+
+```text
+Enter vertex
+      ↓
+Mark state 1
+      ↓
+Explore neighbours
+      ↓
+Detect and propagate cycles
+      ↓
+Mark state 2
+      ↓
+Return false
+```
+
+## 15. Why an Explicit Stack Is Not Required
+
+Course Schedule II requires returning a valid course ordering.
+
+Therefore, its DFS implementation stores vertices in finishing order:
+
+```cpp
+vis[u] = 2;
+s.push(u);
+```
+
+Course Schedule I only asks whether a directed cycle exists.
+
+Therefore, storing the finishing order is unnecessary.
+
+```cpp
+vis[u] = 2;
+return false;
+```
+
+The three-color array is sufficient for cycle detection.
+
+Note that recursive DFS still uses the internal function call stack.
+
+## 16. Correctness Explanation
+
+### Claim 1: An edge to an active vertex indicates a directed cycle
+
+A vertex with state 1 belongs to the current DFS recursion path.
+
+If the current vertex has an outgoing edge to an active ancestor, that edge closes a directed path.
+
+Therefore, a directed cycle exists.
+
+### Claim 2: Every directed cycle will be detected
+
+DFS explores all reachable vertices and their outgoing edges.
+
+If a directed cycle exists, DFS will eventually encounter an edge leading to a vertex that is still active in the recursion path.
+
+Therefore, the algorithm detects every directed cycle.
+
+### Claim 3: Completed vertices do not cause false cycle detection
+
+A vertex with state 2 has already completed its DFS exploration.
+
+An edge to such a vertex does not close the current recursion path.
+
+Therefore, ignoring completed vertices is correct.
+
+### Claim 4: Disconnected components are handled correctly
+
+The main function starts DFS from every unvisited vertex.
+
+Consequently, cycles in disconnected parts of the graph are also detected.
+
+### Conclusion
+
+The algorithm returns false if a directed cycle exists and true otherwise.
+
+Since completing all courses is possible exactly when the dependency graph is acyclic, the algorithm is correct.
+
+## 17. Complexity Analysis
+
+Let:
+
+```text
+V = Number of courses
+E = Number of prerequisite edges
+```
+
+### Time Complexity: O(V + E)
+
+| Operation | Complexity |
+|---|---|
+| Initialize adjacency list | O(V) |
+| Construct directed edges | O(E) |
+| Initialize state array | O(V) |
+| DFS vertex processing | O(V) |
+| DFS edge processing | O(E) |
+
+Every vertex is explored at most once.
+
+Every outgoing edge is examined at most once.
+
+Overall time complexity:
+
+```text
+O(V + E)
+```
+
+### Auxiliary Space Complexity: O(V + E)
+
+| Data Structure | Space |
+|---|---|
+| Constructed adjacency list | O(V + E) |
+| Three-color state array | O(V) |
+| Recursive call stack | O(V) |
+
+Overall:
+
+```text
+O(V + E)
+```
+
+Excluding the constructed adjacency list, the additional space complexity is O(V).
+
+The worst-case recursion depth is V for a linear dependency chain.
+
+## 18. Edge Cases
+
+| Case | Expected Result |
+|---|---|
+| Single course without prerequisites | true |
+| Multiple independent courses | true |
+| Linear dependency chain | true |
+| Diamond-shaped DAG | true |
+| Disconnected DAG | true |
+| Complete directed cycle | false |
+| Cycle in a disconnected component | false |
+| Self-loop, if permitted | false |
+| Edge to a completed vertex | Not a cycle |
+
+## 19. Personal Mistakes and Learnings
+
+### Current Attempt
+
+No specific implementation mistake was reported for the DFS version of Course Schedule I.
+
+The following are revision learnings from related Topological Sort and Course Schedule problems.
+
+### Learning 1: Boolean Visited Is Insufficient for Directed Cycle Detection
+
+In an earlier Course Schedule II attempt, ordinary DFS with a boolean visited array was used to generate a topological ordering.
+
+The answer size was then checked to detect a cycle.
+
+However, ordinary DFS can visit every vertex even when a directed cycle exists.
+
+Therefore, checking the answer size does not detect cycles in ordinary DFS.
+
+The correct solution is to distinguish active and completed vertices using three states.
+
+### Learning 2: Understand the Meaning of Recursive Return Values
+
+```cpp
+dfs() == true
+```
+
+means a cycle exists.
+
+But:
+
+```cpp
+canFinish() == true
+```
+
+means all courses can be completed.
+
+Always define the meaning of a boolean helper function before implementing it.
+
+### Learning 3: Propagate Recursive Results
+
+Incorrect:
+
+```cpp
+dfs(it, vis, adj);
+```
+
+Correct:
+
+```cpp
+if(dfs(it, vis, adj)){
+    return true;
+}
+```
+
+Ignoring recursive return values can lose important information discovered in deeper calls.
+
+### Learning 4: Avoid Unnecessary Data Structures
+
+Course Schedule II requires an ordering, so an explicit stack or finishing-order vector is useful.
+
+Course Schedule I only requires cycle detection.
+
+Therefore, no explicit stack or answer vector is necessary.
+
+### Learning 5: Different Algorithms Have Different Cycle Detection Conditions
+
+Kahn's Algorithm:
+
+```cpp
+return cnt == n;
+```
+
+Three-Color DFS:
+
+```cpp
+if(vis[v] == 1){
+    return true;
+}
+```
+
+These conditions are specific to their respective algorithms.
+
+Do not apply the processed-count condition of Kahn's Algorithm to ordinary DFS.
+
+## 20. Kahn's Algorithm vs Three-Color DFS
+
+| Feature | Kahn's Algorithm | Three-Color DFS |
+|---|---|---|
+| Traversal | BFS-style | DFS |
+| Main data structure | Queue | Recursion stack |
+| State tracking | Indegree array | Three-color array |
+| Cycle detection | Incomplete processed count | Back edge |
+| Cycle detection timing | After queue processing | During DFS |
+| Explicit ordering storage | Not required | Not required |
+| Time complexity | O(V + E) | O(V + E) |
+| Auxiliary space | O(V + E) | O(V + E) |
+| Recursion depth risk | No | Yes |
+
+Both approaches are optimal.
+
+Kahn's Algorithm avoids recursive stack depth issues.
+
+Three-color DFS can terminate immediately after detecting a back edge.
+
+## 21. Course Schedule I vs Course Schedule II — DFS
+
+| Feature | LC 207 | LC 210 |
+|---|---|---|
+| Objective | Check feasibility | Return valid ordering |
+| Return type | bool | vector<int> |
+| Three-color tracking | Required in this approach | Required in this approach |
+| Explicit stack | Not needed | Used in stack-based implementation |
+| Cycle detected | Return false | Return empty vector |
+| No cycle | Return true | Return topological ordering |
+
+### Course Schedule I
+
+```cpp
+if(dfs(i, vis, adj)){
+    return false;
+}
+
+return true;
+```
+
+### Course Schedule II
+
+```cpp
+if(dfs(i, vis, s, adj)){
+    return {};
+}
+
+// Pop the stack into the answer vector.
+return ans;
+```
+
+The core cycle detection algorithm remains the same.
+
+Only the maintained information and required output change.
+
+## 22. Reusable Three-Color Directed Cycle Detection Template
+
+```cpp
+bool dfs(
+    int u,
+    vector<int>& state,
+    const vector<vector<int>>& adj
+){
+
+    state[u] = 1;
+
+    for(int v : adj[u]){
+
+        if(state[v] == 1){
+            return true;
+        }
+
+        if(state[v] == 0){
+
+            if(dfs(v, state, adj)){
+                return true;
+            }
+        }
+    }
+
+    state[u] = 2;
+
+    return false;
+}
+
+bool hasDirectedCycle(
+    const vector<vector<int>>& adj
+){
+
+    int n = adj.size();
+
+    vector<int> state(n, 0);
+
+    for(int i = 0; i < n; i++){
+
+        if(state[i] == 0){
+
+            if(dfs(i, state, adj)){
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+```
+
+For feasibility problems:
+
+```cpp
+return !hasDirectedCycle(adj);
+```
+
+For direct cycle detection problems:
+
+```cpp
+return hasDirectedCycle(adj);
+```
+
+## 23. Interview Questions
+
+### Why are three states required?
+
+To distinguish unvisited, currently active and completely processed vertices.
+
+### What is a back edge?
+
+An edge from the current vertex to an active ancestor in the DFS recursion path.
+
+### Does every edge to a visited vertex indicate a cycle?
+
+No. Only an edge to an active vertex indicates a cycle in this directed DFS approach.
+
+### Why is state 2 important?
+
+It prevents repeated exploration of completed vertices and avoids falsely identifying edges to completed vertices as cycles.
+
+### Why is an explicit stack unnecessary?
+
+The problem only requires checking whether a directed cycle exists, not generating a topological ordering.
+
+### Can this algorithm detect cycles in disconnected graphs?
+
+Yes. DFS is initiated from every unvisited vertex.
+
+## 24. Revision Checklist
+
+- [ ] Explain why boolean visited is insufficient.
+- [ ] Understand all three vertex states.
+- [ ] Identify back edges.
+- [ ] Distinguish active and completed vertices.
+- [ ] Mark state 1 before exploring neighbours.
+- [ ] Mark state 2 after exploring neighbours.
+- [ ] Propagate recursive return values.
+- [ ] Explore disconnected components.
+- [ ] Understand the opposite meanings of dfs() and canFinish().
+- [ ] Explain why an explicit stack is unnecessary.
+- [ ] Implement three-color DFS without notes.
+- [ ] Compare DFS with Kahn's Algorithm.
+- [ ] Explain the difference between LC 207 and LC 210.
+- [ ] Dry run both a DAG and a cyclic graph.
+- [ ] Explain time and auxiliary space complexity.
+
+## 25. Quick Revision Summary
+
+**Pattern:** Directed Cycle Detection.
+
+**Algorithm:** DFS with Three-Color Method.
+
+**Graph Construction:** Prerequisite [a,b] becomes edge b → a.
+
+**Time Complexity:** O(V + E).
+
+**Auxiliary Space Complexity:** O(V + E).
+
+### Mental Template
+
+```text
+Construct Directed Graph
+          ↓
+Initialize State Array
+          ↓
+Start DFS from Unvisited Vertex
+          ↓
+Mark Current Vertex Active (1)
+          ↓
+Explore Outgoing Neighbours
+          ↓
+State 0 → Recursive DFS
+State 1 → Cycle Detected
+State 2 → Skip
+          ↓
+Mark Current Vertex Completed (2)
+          ↓
+No Cycle → All Courses Can Be Completed
+```
+
+**Main Takeaway:** Three-color DFS detects directed cycles by tracking whether a vertex is currently active in the recursion path rather than simply checking whether it has been visited.

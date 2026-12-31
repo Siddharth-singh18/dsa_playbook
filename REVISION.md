@@ -12,3 +12,4 @@ After initial solve: review after 1 day. Successful reviews advance by 2, 4, 8, 
 | 2026-12-30 | [Topological Sort](09-Graphs/problems/GFG-topological-sort-Topological-Sort/solution.md) | 0 | medium |
 | 2026-12-30 | [Course Schedule](09-Graphs/problems/0207-Course-Schedule/solution.md) | 0 | high |
 | 2026-12-30 | [Course Schedule II](09-Graphs/problems/0210-Course-Schedule-II/solution.md) | 0 | medium |
+| 2027-01-01 | [Dijkstra Algorithm](09-Graphs/problems/GFG-dijkstra-Dijkstra-Algorithm/solution.md) | 0 | medium |

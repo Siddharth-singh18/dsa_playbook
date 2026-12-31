@@ -1,0 +1,22 @@
+{
+  "key": "gfg-dijkstra",
+  "platform": "gfg",
+  "id": "dijkstra",
+  "name": "Dijkstra Algorithm",
+  "topic": "graphs",
+  "difficulty": "medium",
+  "url": "https://www.geeksforgeeks.org/problems/implementing-dijkstra-set-1-adjacency-matrix/1",
+  "patterns": [
+    "Dijkstra's Algorithm",
+    "Shortest Path",
+    "Greedy",
+    "Priority Queue",
+    "Set"
+  ],
+  "status": "solved",
+  "method": "hint",
+  "confidence": "medium",
+  "solved_on": "2026-12-31",
+  "review_stage": 0,
+  "next_review": "2027-01-01"
+}
